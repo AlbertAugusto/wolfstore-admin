@@ -1,0 +1,165 @@
+import { useEffect, useState } from 'react';
+import { api } from '../hooks/useAuth';
+import { Package, CreditCard, Truck, AlertCircle, TrendingUp, Clock } from 'lucide-react';
+import { format } from 'date-fns';
+import { ptBR, enUS } from 'date-fns/locale';
+
+interface Stats {
+  pending_payment: number;
+  paid: number;
+  failed: number;
+  awaiting_purchase: number;
+  purchased: number;
+  shipped: number;
+  delivered: number;
+  cancelled: number;
+  needs_attention: number;
+}
+
+interface DashboardData {
+  stats: Stats;
+  totalRevenue: number;
+  pendingAttention: any[];
+  recentOrders: any[];
+}
+
+export default function Dashboard() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await api.get('/admin/dashboard');
+        setData(res.data);
+      } catch (err) {
+        console.error('Erro ao carregar dashboard:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  if (loading) return <div className="empty-state">Carregando dashboard...</div>;
+  if (!data) return <div className="empty-state">Erro ao carregar dados</div>;
+
+  const { stats, totalRevenue, pendingAttention, recentOrders } = data;
+
+  const statCards = [
+    { label: 'Aguardando Pagamento', value: stats.pending_payment, icon: Clock, color: '#ffc107' },
+    { label: 'Pagos', value: stats.paid, icon: CreditCard, color: '#4caf50' },
+    { label: 'Aguardando Compra', value: stats.awaiting_purchase, icon: Package, color: '#9c27b0' },
+    { label: 'Comprados', value: stats.purchased, icon: Package, color: '#673ab7' },
+    { label: 'Enviados', value: stats.shipped, icon: Truck, color: '#2196f3' },
+    { label: 'Entregues', value: stats.delivered, icon: Truck, color: '#4caf50' },
+    { label: 'Precisam Atenção', value: stats.needs_attention, icon: AlertCircle, color: '#FF0141' },
+  ];
+
+  const getStatusBadge = (payment: string, fulfilment: string) => {
+    if (fulfilment === 'needs_attention') return <span className="badge badge-attention">Atenção</span>;
+    if (payment === 'paid' && fulfilment === 'awaiting_purchase') return <span className="badge badge-paid">Pago</span>;
+    if (fulfilment === 'purchased') return <span className="badge badge-purchased">Comprado</span>;
+    if (fulfilment === 'processing') return <span className="badge badge-processing">Processando</span>;
+    if (fulfilment === 'shipped') return <span className="badge badge-shipped">Enviado</span>;
+    if (fulfilment === 'delivered') return <span className="badge badge-delivered">Entregue</span>;
+    if (fulfilment === 'cancelled') return <span className="badge badge-cancelled">Cancelado</span>;
+    if (payment === 'failed') return <span className="badge badge-failed">Falhou</span>;
+    return <span className="badge badge-pending">Pendente</span>;
+  };
+
+  return (
+    <div>
+      <h1 className="page-title">Dashboard</h1>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+        <div className="card" style={{ background: 'linear-gradient(135deg, var(--surface), var(--surface-raised))' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <TrendingUp size={32} color="var(--accent)" />
+            <div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Receita Total</div>
+              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{totalRevenue.toFixed(2)} PLN</div>
+            </div>
+          </div>
+        </div>
+        {statCards.map((card, i) => (
+          <div key={i} className="card">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <card.icon size={28} style={{ color: card.color }} />
+              <div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>{card.label}</div>
+                <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>{card.value}</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {pendingAttention.length > 0 && (
+        <div className="card" style={{ marginBottom: '2rem', borderColor: 'var(--accent)' }}>
+          <h2 className="section-title" style={{ color: 'var(--accent)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <AlertCircle size={20} /> Pedidos Precisando de Atenção
+          </h2>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pedido</th>
+                  <th>Cliente</th>
+                  <th>Total</th>
+                  <th>Data</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pendingAttention.map((order: any) => (
+                  <tr key={order.id}>
+                    <td><strong>{order.order_number}</strong></td>
+                    <td>{order.customer_name}</td>
+                    <td>{Number(order.total_amount_pln).toFixed(2)} PLN</td>
+                    <td>{format(new Date(order.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      <div className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          <h2 className="section-title">Pedidos Recentes</h2>
+          <a href="/orders" className="btn btn-secondary btn-sm">Ver todos</a>
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Cliente</th>
+                <th>Total</th>
+                <th>Pagamento</th>
+                <th>Operação</th>
+                <th>Data</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recentOrders.map((order: any) => (
+                <tr key={order.id} style={{ cursor: 'pointer' }} onClick={() => window.location.href = `/orders/${order.id}`}>
+                  <td><strong>{order.order_number}</strong></td>
+                  <td>{order.customer_name}</td>
+                  <td>{Number(order.total_amount_pln).toFixed(2)} PLN</td>
+                  <td><span className={`badge badge-${order.payment_status === 'paid' ? 'paid' : order.payment_status === 'failed' ? 'failed' : 'pending'}`}>{order.payment_status}</span></td>
+                  <td>{getStatusBadge(order.payment_status, order.fulfilment_status)}</td>
+                  <td>{format(new Date(order.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}</td>
+                </tr>
+              ))}
+              {recentOrders.length === 0 && (
+                <tr><td colSpan={6} className="empty-state">Nenhum pedido encontrado</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
