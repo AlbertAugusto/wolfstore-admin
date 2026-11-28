@@ -261,7 +261,7 @@ export default function OrderDetail() {
                 <tr key={item.id}>
                   <td>
                     {item.image_url && (
-                      <img src={item.image_url} alt="" style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '6px' }}
+                      <img src={item.image_url} alt="" style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '6px' }} />
                     )}
                   </td>
                   <td>
