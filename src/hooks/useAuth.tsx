@@ -47,7 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (res.data.mfaRequired) {
       throw new Error('MFA_REQUIRED');
     }
-    setUser(res.data.user);
+    if (res.data.user) setUser(res.data.user);
+    else await refresh();
   };
 
   const logout = async () => {
