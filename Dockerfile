@@ -14,10 +14,13 @@ RUN npx vite build
 FROM nginx:alpine
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/templates/default.conf.template
-# O entrypoint do nginx:alpine preenche ${API_PROXY_TARGET} no template
-# a partir da env var definida no serviço. O filtro é o regex de nomes de
-# variáveis que ele é permitido substituir.
+# O entrypoint do nginx:alpine preenche ${API_PROXY_TARGET} no template.
+# O filtro (NGINX_ENVSUBST_FILTER) limita a substituição a esta variável.
+# O valor abaixo é o PADRÃO (URL pública da API); se o serviço no EasyPanel
+# definir API_PROXY_TARGET (ex.: rede interna http://n8n_wolfstore-api:3000),
+# ele sobrescreve este padrão. Assim o Nginx nunca quebra por var ausente.
 ENV NGINX_ENVSUBST_FILTER="^(API_PROXY_TARGET)$"
+ENV API_PROXY_TARGET="https://n8n-wolfstore-api.sulcxk.easypanel.host"
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD wget -qO /dev/null http://127.0.0.1/ || exit 1
