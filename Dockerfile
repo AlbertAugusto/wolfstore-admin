@@ -1,7 +1,12 @@
 # Wolf Store Admin — build do painel (Vite) + servido por Nginx
 # O painel chama a API por /api relativo; o Nginx faz proxy para a API nova
 # (variável API_PROXY_TARGET, definida na aba Ambiente do serviço no EasyPanel).
-FROM node:20-alpine AS build
+#
+# IMPORTANTE: o build roda em node:20 (Debian/glibc), NÃO em -alpine/musl.
+# O binário nativo do esbuild (usado pelo Vite) é incompatível com musl e
+# faz "npx vite build" quebrar (failureErrorWithLog). O estágio final
+# continua em nginx:alpine (só serve arquivos estáticos, sem problema).
+FROM node:20 AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm install
