@@ -19,6 +19,10 @@ interface Stats {
 interface DashboardData {
   stats: Stats;
   totalRevenue: number;
+  unitsSold?: number;
+  costPerUnit?: number;
+  estimatedCost?: number;
+  estimatedProfit?: number;
   pendingAttention: any[];
   recentOrders: any[];
 }
@@ -45,6 +49,9 @@ export default function Dashboard() {
   if (!data) return <div className="empty-state">Erro ao carregar dados</div>;
 
   const { stats, totalRevenue, pendingAttention, recentOrders } = data;
+  const estimatedProfit = data.estimatedProfit ?? 0;
+  const unitsSold = data.unitsSold ?? 0;
+  const costPerUnit = data.costPerUnit ?? 250;
 
   const statCards = [
     { label: 'Aguardando Pagamento', value: stats.pending_payment, icon: Clock, color: '#ffc107' },
@@ -57,6 +64,8 @@ export default function Dashboard() {
   ];
 
   const getStatusBadge = (payment: string, fulfilment: string) => {
+    if (payment === 'refunded') return <span className="badge badge-cancelled">Reembolsado</span>;
+    if (payment === 'partially_refunded') return <span className="badge badge-attention">Reembolso parcial</span>;
     if (fulfilment === 'needs_attention') return <span className="badge badge-attention">Atenção</span>;
     if (payment === 'paid' && fulfilment === 'awaiting_purchase') return <span className="badge badge-paid">Pago</span>;
     if (fulfilment === 'purchased') return <span className="badge badge-purchased">Comprado</span>;
@@ -79,6 +88,18 @@ export default function Dashboard() {
             <div>
               <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Receita Total</div>
               <div style={{ fontSize: '2rem', fontWeight: 700 }}>{totalRevenue.toFixed(2)} PLN</div>
+            </div>
+          </div>
+        </div>
+        <div className="card" style={{ background: 'linear-gradient(135deg, var(--surface), var(--surface-raised))' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <TrendingUp size={32} color={estimatedProfit >= 0 ? '#4caf50' : '#FF0141'} />
+            <div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Lucro Estimado</div>
+              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{estimatedProfit.toFixed(2)} PLN</div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>
+                {unitsSold} par(es) × {costPerUnit} PLN de custo médio (aprox. US$ 60). Valor aproximado.
+              </div>
             </div>
           </div>
         </div>

@@ -148,6 +148,8 @@ export default function OrderDetail() {
   if (!order) return <div className="empty-state">Pedido não encontrado</div>;
 
   const getStatusBadge = (payment: string, fulfilment: string) => {
+    if (payment === 'refunded') return <span className="badge badge-cancelled">Reembolsado</span>;
+    if (payment === 'partially_refunded') return <span className="badge badge-attention">Reembolso parcial</span>;
     if (fulfilment === 'needs_attention') return <span className="badge badge-attention">Precisa Atenção</span>;
     if (payment === 'paid' && fulfilment === 'awaiting_purchase') return <span className="badge badge-paid">Pago - Aguardando Compra</span>;
     if (fulfilment === 'purchased') return <span className="badge badge-purchased">Comprado</span>;
