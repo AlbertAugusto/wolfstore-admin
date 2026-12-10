@@ -31,7 +31,7 @@ export default function Login() {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', padding: '2rem' }}>
       <div className="card" style={{ width: '100%', maxWidth: '400px' }}>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.5rem', textAlign: 'center' }}>Wolf Store Admin</h1>
+        <img src="/logo.png" alt="Wolf Store" style={{ width: 200, display: 'block', margin: '0 auto 0.75rem' }} />
         <p style={{ color: 'var(--muted)', textAlign: 'center', marginBottom: '2rem' }}>Entre para acessar o painel</p>
 
         <form onSubmit={handleSubmit}>

@@ -38,3 +38,18 @@ tr:hover td { background: var(--surface-raised); }
 .empty-state { text-align: center; padding: 3rem; color: var(--muted); }
 .page-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; }
 .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--muted); }
+/* ---- Visual refresh ---- */
+body { background: radial-gradient(1200px 500px at 80% -10%, rgba(255,1,65,0.10), transparent 60%), var(--bg); background-attachment: fixed; }
+.card { box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 24px rgba(0,0,0,0.25); transition: border-color 0.15s, transform 0.15s; }
+.card:hover { border-color: #3a3a44; }
+.page-title { letter-spacing: -0.01em; }
+.page-title::after { content: ''; display: block; width: 44px; height: 3px; background: var(--accent); border-radius: 3px; margin-top: 0.5rem; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card { display: flex; align-items: center; gap: 1rem; }
+.stat-label { font-size: 0.8rem; color: var(--muted); }
+.stat-value { font-size: 1.7rem; font-weight: 700; }
+aside nav a { transition: background 0.15s, color 0.15s; }
+aside nav a:hover { background: rgba(255,255,255,0.05); }
+th { background: rgba(255,255,255,0.02); }
+.badge { letter-spacing: 0.03em; }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #2d2d34; border-radius: 6px; }

@@ -1,11 +1,12 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { LayoutDashboard, Package, Truck, LogOut, User, Settings } from 'lucide-react';
+import { LayoutDashboard, Package, Truck, LogOut, User, BarChart3 } from 'lucide-react';
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/orders', label: 'Pedidos', icon: Package },
   { path: '/shipments', label: 'Envios', icon: Truck },
+  { path: '/analytics', label: 'Estatísticas', icon: BarChart3 },
 ];
 
 export default function Layout() {
@@ -24,7 +25,8 @@ export default function Layout() {
         display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh'
       }}>
         <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)' }}>
-          <h1 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--accent)' }}>Wolf Store Admin</h1>
+          <img src="/logo.png" alt="Wolf Store" style={{ width: '100%', maxWidth: 170, display: 'block' }} />
+          <div style={{ fontSize: '0.7rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--muted)', marginTop: '0.5rem' }}>Painel Admin</div>
         </div>
         <nav style={{ flex: 1, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
           {navItems.map(item => (
