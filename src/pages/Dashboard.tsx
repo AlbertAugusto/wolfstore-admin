@@ -23,6 +23,8 @@ interface DashboardData {
   costPerUnit?: number;
   estimatedCost?: number;
   estimatedProfit?: number;
+  stuckOrders?: { id: string; order_number: string; customer_name: string; total_amount_pln: string; reason: string; since: string }[];
+  failedEmails7d?: number;
   pendingAttention: any[];
   recentOrders: any[];
 }
@@ -50,6 +52,8 @@ export default function Dashboard() {
 
   const { stats, totalRevenue, pendingAttention, recentOrders } = data;
   const estimatedProfit = data.estimatedProfit ?? 0;
+  const stuckOrders = data.stuckOrders ?? [];
+  const failedEmails = data.failedEmails7d ?? 0;
   const unitsSold = data.unitsSold ?? 0;
   const costPerUnit = data.costPerUnit ?? 250;
 
@@ -115,6 +119,34 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
+
+      {(stuckOrders.length > 0 || failedEmails > 0) && (
+        <div className="card" style={{ marginBottom: '2rem', borderColor: '#ff9800' }}>
+          <h2 className="section-title" style={{ color: '#ff9800', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <AlertCircle size={20} /> Alertas operacionais
+          </h2>
+          {failedEmails > 0 && (
+            <p style={{ marginBottom: '0.75rem', fontSize: '0.9rem' }}>⚠️ {failedEmails} e-mail(s) para clientes falharam nos últimos 7 dias. Verifique o SMTP.</p>
+          )}
+          {stuckOrders.length > 0 && (
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>Pedido</th><th>Cliente</th><th>Situação</th><th>Parado desde</th></tr></thead>
+                <tbody>
+                  {stuckOrders.map((o) => (
+                    <tr key={o.id} style={{ cursor: 'pointer' }} onClick={() => (window.location.href = `/orders/${o.id}`)}>
+                      <td><strong>{o.order_number}</strong></td>
+                      <td>{o.customer_name}</td>
+                      <td>{o.reason}</td>
+                      <td>{new Date(o.since).toLocaleDateString('pt-BR')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       {pendingAttention.length > 0 && (
         <div className="card" style={{ marginBottom: '2rem', borderColor: 'var(--accent)' }}>
