@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../hooks/useAuth';
+import { LineChart, BarChart, short } from '../components/Charts';
 import { Eye, ShoppingCart, ShoppingBag, MousePointerClick } from 'lucide-react';
 
 interface Row { id: string; brand: string; name_pl: string; views: number; adds: number; sold: number; }
@@ -19,6 +20,7 @@ export default function Analytics() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
+  const [series, setSeries] = useState<{ day: string; visits: number; views: number; adds: number }[]>([]);
 
   useEffect(() => {
     setLoading(true);
@@ -26,6 +28,10 @@ export default function Analytics() {
       .then((r) => setData(r.data))
       .catch((e) => console.error('Erro ao carregar estatísticas:', e))
       .finally(() => setLoading(false));
+  }, [days]);
+
+  useEffect(() => {
+    api.get('/admin/charts', { params: { days: Math.min(days, 90) } }).then((r) => setSeries(r.data.series)).catch(() => undefined);
   }, [days]);
 
   const t = data?.totals ?? { views: 0, adds: 0, sold: 0 };
@@ -60,6 +66,23 @@ export default function Analytics() {
         ))}
       </div>
 
+
+      {series.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+          <div className="card">
+            <h2 className="section-title">Visitas, produtos vistos e carrinho por dia</h2>
+            <LineChart labels={series.map((p) => short(p.day))} series={[
+              { name: 'Visitas', color: '#9c27b0', values: series.map((p) => p.visits) },
+              { name: 'Produtos vistos', color: '#2196f3', values: series.map((p) => p.views) },
+              { name: 'Adições ao carrinho', color: '#ff9800', values: series.map((p) => p.adds) },
+            ]} />
+          </div>
+          <div className="card">
+            <h2 className="section-title">Produtos mais vistos (top 8)</h2>
+            <BarChart data={(data?.products ?? []).slice(0, 8).map((p) => ({ label: (p.brand || p.name_pl || '').slice(0, 7), value: p.views }))} color="#2196f3" />
+          </div>
+        </div>
+      )}
 
       {data?.funnel && (
         <div className="card" style={{ marginBottom: '1.5rem' }}>

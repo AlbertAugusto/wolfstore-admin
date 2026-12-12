@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BarChart, LineChart, Donut, short } from '../components/Charts';
 import { api } from '../hooks/useAuth';
 import { Package, CreditCard, Truck, AlertCircle, TrendingUp, Clock } from 'lucide-react';
 import { format } from 'date-fns';
@@ -32,6 +33,7 @@ interface DashboardData {
 export default function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [series, setSeries] = useState<{ day: string; orders: number; revenue: number; profit: number }[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -45,6 +47,7 @@ export default function Dashboard() {
       }
     };
     fetchData();
+    api.get('/admin/charts', { params: { days: 30 } }).then((r) => setSeries(r.data.series)).catch(() => undefined);
   }, []);
 
   if (loading) return <div className="empty-state">Carregando dashboard...</div>;
@@ -119,6 +122,37 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
+
+      {series.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+          <div className="card">
+            <h2 className="section-title">Receita por dia (30 dias)</h2>
+            <BarChart data={series.map((p) => ({ label: short(p.day), value: p.revenue }))} unit=" PLN" />
+          </div>
+          <div className="card">
+            <h2 className="section-title">Pedidos por dia (30 dias)</h2>
+            <BarChart data={series.map((p) => ({ label: short(p.day), value: p.orders }))} color="#2196f3" />
+          </div>
+          <div className="card">
+            <h2 className="section-title">Receita x lucro estimado</h2>
+            <LineChart labels={series.map((p) => short(p.day))} series={[
+              { name: 'Receita', color: '#FF0141', values: series.map((p) => p.revenue) },
+              { name: 'Lucro estimado', color: '#4caf50', values: series.map((p) => Math.max(p.profit, 0)) },
+            ]} />
+          </div>
+          <div className="card">
+            <h2 className="section-title">Pedidos por situação</h2>
+            <Donut data={[
+              { label: 'Aguardando compra', value: stats.awaiting_purchase, color: '#9c27b0' },
+              { label: 'Comprados', value: stats.purchased, color: '#673ab7' },
+              { label: 'Enviados', value: stats.shipped, color: '#2196f3' },
+              { label: 'Entregues', value: stats.delivered, color: '#4caf50' },
+              { label: 'Precisam atenção', value: stats.needs_attention, color: '#FF0141' },
+              { label: 'Cancelados', value: stats.cancelled, color: '#9e9e9e' },
+            ]} />
+          </div>
+        </div>
+      )}
 
       {(stuckOrders.length > 0 || failedEmails > 0) && (
         <div className="card" style={{ marginBottom: '2rem', borderColor: '#ff9800' }}>
