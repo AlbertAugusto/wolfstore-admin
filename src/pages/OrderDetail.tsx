@@ -267,7 +267,7 @@ export default function OrderDetail() {
                     )}
                   </td>
                   <td>
-                    <strong>{locale === 'pl' ? item.product_name_pl : item.product_name_en}</strong>
+                    <strong>{locale === 'pl' ? item.product_name_pl : item.product_name_en}</strong> <code style={{ color: 'var(--accent)', fontSize: '0.75rem' }}>[{item.product_id}]</code>
                     <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{item.product_slug}</div>
                   </td>
                   <td>{item.variant_value} ({item.variant_option_type || 'size'})</td>
@@ -340,7 +340,7 @@ export default function OrderDetail() {
                   <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.5rem', background: 'var(--surface-raised)', borderRadius: 'var(--radius)' }}>
                     <input type="checkbox" id={`ship-item-${item.id}`} defaultChecked />
                     <label htmlFor={`ship-item-${item.id}`} style={{ flex: 1, margin: 0 }}>
-                      {locale === 'pl' ? item.product_name_pl : item.product_name_en} — {item.variant_value} (Qtd: {item.quantity})
+                      {locale === 'pl' ? item.product_name_pl : item.product_name_en} [{item.product_id}] — {item.variant_value} (Qtd: {item.quantity})
                     </label>
                     <input type="number" id={`ship-qty-${item.id}`} min="1" max={item.quantity} defaultValue={item.quantity} style={{ width: '80px' }} />
                   </div>

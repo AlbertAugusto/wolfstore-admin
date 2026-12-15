@@ -79,7 +79,7 @@ export default function Analytics() {
           </div>
           <div className="card">
             <h2 className="section-title">Produtos mais vistos (top 8)</h2>
-            <BarChart data={(data?.products ?? []).slice(0, 8).map((p) => ({ label: (p.brand || p.name_pl || '').slice(0, 7), value: p.views }))} color="#2196f3" />
+            <BarChart data={(data?.products ?? []).slice(0, 8).map((p) => ({ label: p.id.replace(/^ws-0*/i, '#'), value: p.views }))} color="#2196f3" />
           </div>
         </div>
       )}
@@ -142,13 +142,14 @@ export default function Analytics() {
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>#</th><th>Produto</th><th>Visualizações</th><th>No carrinho</th><th>Vendidos</th><th>Visita → carrinho</th></tr>
+                <tr><th>#</th><th>ID</th><th>Produto</th><th>Visualizações</th><th>No carrinho</th><th>Vendidos</th><th>Visita → carrinho</th></tr>
               </thead>
               <tbody>
                 {data.products.map((p, i) => (
                   <tr key={p.id}>
                     <td>{i + 1}</td>
-                    <td><strong>{p.brand}</strong> {p.name_pl}</td>
+                    <td><code style={{ color: 'var(--accent)' }}>{p.id}</code></td>
+                    <td>{p.brand && !p.name_pl.toLowerCase().startsWith(p.brand.toLowerCase()) && <strong>{p.brand} </strong>}{p.name_pl}</td>
                     <td>{p.views}</td>
                     <td>{p.adds}</td>
                     <td>{p.sold}</td>
