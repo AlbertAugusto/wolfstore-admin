@@ -1,3 +1,4 @@
+import { money } from '../store';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../hooks/useAuth';
@@ -155,7 +156,7 @@ export default function Orders() {
                       <div style={{ fontWeight: 500 }}>{order.customer_name}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{order.customer_email}</div>
                     </td>
-                    <td>{Number(order.total_amount_pln).toFixed(2)} PLN</td>
+                    <td>{money(order.total_amount_pln)}</td>
                     <td>
                       <span className={`badge badge-${order.payment_status === 'paid' ? 'paid' : order.payment_status === 'failed' ? 'failed' : order.payment_status === 'refunded' ? 'paid' : 'pending'}`}>
                         {order.payment_status}

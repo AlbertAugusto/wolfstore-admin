@@ -1,3 +1,4 @@
+import { money, amount, currency, defaultCostPerUnit } from '../store';
 import { useEffect, useState } from 'react';
 import { BarChart, LineChart, Donut, short } from '../components/Charts';
 import { api } from '../hooks/useAuth';
@@ -62,7 +63,7 @@ export default function Dashboard() {
   const stuckOrders = data.stuckOrders ?? [];
   const failedEmails = data.failedEmails7d ?? 0;
   const unitsSold = data.unitsSold ?? 0;
-  const costPerUnit = data.costPerUnit ?? 250;
+  const costPerUnit = data.costPerUnit ?? defaultCostPerUnit;
 
   const statCards = [
     { label: 'Aguardando Pagamento', value: stats.pending_payment, icon: Clock, color: '#ffc107' },
@@ -98,7 +99,7 @@ export default function Dashboard() {
             <TrendingUp size={32} color="var(--accent)" />
             <div>
               <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Receita Total</div>
-              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{totalRevenue.toFixed(2)} PLN</div>
+              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{money(totalRevenue)}</div>
             </div>
           </div>
         </div>
@@ -107,9 +108,9 @@ export default function Dashboard() {
             <TrendingUp size={32} color={estimatedProfit >= 0 ? '#4caf50' : '#FF0141'} />
             <div>
               <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Lucro Estimado</div>
-              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{estimatedProfit.toFixed(2)} PLN</div>
+              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{money(estimatedProfit)}</div>
               <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>
-                Receita − {unitsSold} par(es) × {costPerUnit} PLN − gastos lançados ({expensesTotal.toFixed(2)} PLN, dos quais {adsTotal.toFixed(2)} em anúncios). Valor aproximado.
+                Receita − {unitsSold} par(es) × {costPerUnit} {currency} − gastos lançados ({money(expensesTotal)}, dos quais {amount(adsTotal)} em anúncios). Valor aproximado.
               </div>
             </div>
           </div>
@@ -131,7 +132,7 @@ export default function Dashboard() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
           <div className="card">
             <h2 className="section-title">Receita por dia (30 dias)</h2>
-            <BarChart data={series.map((p) => ({ label: short(p.day), value: p.revenue }))} unit=" PLN" />
+            <BarChart data={series.map((p) => ({ label: short(p.day), value: p.revenue }))} unit={` ${currency}`} />
           </div>
           <div className="card">
             <h2 className="section-title">Pedidos por dia (30 dias)</h2>
@@ -206,7 +207,7 @@ export default function Dashboard() {
                   <tr key={order.id}>
                     <td><strong>{order.order_number}</strong></td>
                     <td>{order.customer_name}</td>
-                    <td>{Number(order.total_amount_pln).toFixed(2)} PLN</td>
+                    <td>{money(order.total_amount_pln)}</td>
                     <td>{format(new Date(order.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}</td>
                   </tr>
                 ))}
@@ -238,7 +239,7 @@ export default function Dashboard() {
                 <tr key={order.id} style={{ cursor: 'pointer' }} onClick={() => window.location.href = `/orders/${order.id}`}>
                   <td><strong>{order.order_number}</strong></td>
                   <td>{order.customer_name}</td>
-                  <td>{Number(order.total_amount_pln).toFixed(2)} PLN</td>
+                  <td>{money(order.total_amount_pln)}</td>
                   <td><span className={`badge badge-${order.payment_status === 'paid' ? 'paid' : order.payment_status === 'failed' ? 'failed' : 'pending'}`}>{order.payment_status}</span></td>
                   <td>{getStatusBadge(order.payment_status, order.fulfilment_status)}</td>
                   <td>{format(new Date(order.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}</td>

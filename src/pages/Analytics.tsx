@@ -1,3 +1,4 @@
+import { money } from '../store';
 import { useEffect, useState } from 'react';
 import { api } from '../hooks/useAuth';
 import { LineChart, BarChart, short } from '../components/Charts';
@@ -116,7 +117,7 @@ export default function Analytics() {
             <div className="table-wrap"><table>
               <thead><tr><th>Origem</th><th>Visitas</th><th>Pedidos</th><th>Receita</th></tr></thead>
               <tbody>{data.sources.map((s) => (
-                <tr key={s.source}><td>{s.source}</td><td>{s.visits}</td><td>{s.orders}</td><td>{s.revenue.toFixed(2)} PLN</td></tr>
+                <tr key={s.source}><td>{s.source}</td><td>{s.visits}</td><td>{s.orders}</td><td>{money(s.revenue)}</td></tr>
               ))}</tbody>
             </table></div>
           )}

@@ -1,3 +1,4 @@
+import { money, amount, currency } from '../store';
 import { useEffect, useState } from 'react';
 import { api } from '../hooks/useAuth';
 import { Trash2, Plus, Landmark, Megaphone, Receipt } from 'lucide-react';
@@ -15,7 +16,6 @@ const CATEGORIES: Record<string, string> = {
 const STATUS: Record<string, string> = {
   paid: 'Pago', pending: 'Pendente', in_transit: 'A caminho', canceled: 'Cancelado', failed: 'Falhou',
 };
-const money = (n: number) => `${n.toFixed(2)} PLN`;
 const today = () => new Date().toLocaleDateString('sv-SE');
 const dateBr = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 
@@ -90,13 +90,13 @@ export default function Finance() {
               {Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </label>
-          <label>Valor (PLN)<input inputMode="decimal" placeholder="0,00" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} required /></label>
+          <label>Valor ({currency})<input inputMode="decimal" placeholder="0,00" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} required /></label>
           <label>Descrição (opcional)<input maxLength={200} placeholder="Ex.: Meta Ads, campanha de dezembro" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
           <button className="btn btn-primary" disabled={saving} type="submit"><Plus size={16} /> {saving ? 'Salvando...' : 'Adicionar'}</button>
         </form>
         {error && <p style={{ color: 'var(--accent)', marginTop: '0.75rem', fontSize: '0.85rem' }}>{error}</p>}
         <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--muted)' }}>
-          Tudo o que você lança aqui é descontado do lucro estimado do Dashboard. Se o anúncio for pago em outra moeda, converta para PLN.
+          Tudo o que você lança aqui é descontado do lucro estimado do Dashboard. Se o anúncio for pago em outra moeda, converta para {currency}.
         </p>
       </div>
 
@@ -136,7 +136,7 @@ export default function Finance() {
               <tr key={p.id}>
                 <td>{dateBr(p.created)}</td>
                 <td>{dateBr(p.arrivalDate)}</td>
-                <td>{p.amount.toFixed(2)} {p.currency}</td>
+                <td>{amount(p.amount)} {p.currency}</td>
                 <td>{STATUS[p.status] ?? p.status}</td>
               </tr>
             ))}</tbody>

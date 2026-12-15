@@ -1,3 +1,4 @@
+import { isBR, amount, formatCpf, carriersHint } from '../store';
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../hooks/useAuth';
@@ -49,6 +50,7 @@ interface Order {
   shipping_address: any;
   billing_address: any;
   paczkomat_code: string;
+  customer_cpf?: string | null;
   notes: string;
   created_at: string;
   paid_at: string;
@@ -189,7 +191,8 @@ export default function OrderDetail() {
             <div><strong>Nome:</strong> {order.customer_name}</div>
             <div><strong>E-mail:</strong> {order.customer_email}</div>
             {order.customer_phone && <div><strong>Telefone:</strong> {order.customer_phone}</div>}
-            <div><strong>Idioma:</strong> {order.customer_locale === 'pl' ? 'Polonês' : 'English'}</div>
+            <div><strong>Idioma:</strong> {isBR ? 'Português' : order.customer_locale === 'pl' ? 'Polonês' : 'English'}</div>
+            {isBR && <div><strong>CPF:</strong> {order.customer_cpf ? formatCpf(order.customer_cpf) : 'não informado'}</div>}
           </div>
         </div>
 
@@ -199,7 +202,7 @@ export default function OrderDetail() {
             {order.customer_name}
             {order.shipping_address?.line1}
             {order.shipping_address?.line2}
-            {order.shipping_address?.postal_code} {order.shipping_address?.city}
+            {order.shipping_address?.postal_code} {order.shipping_address?.city}{isBR && order.shipping_address?.state ? ` - ${order.shipping_address.state}` : ''}
             {order.shipping_address?.country}
           </pre>
           {order.paczkomat_code && (
@@ -213,10 +216,10 @@ export default function OrderDetail() {
         <div className="card">
           <h2 className="section-title"><CreditCard size={18} style={{ verticalAlign: 'middle', marginRight: '0.5rem' }} /> Resumo Financeiro</h2>
           <div style={{ display: 'grid', gap: '0.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><strong>{Number(order.total_amount_pln).toFixed(2)} {order.currency}</strong></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><strong>{amount(order.total_amount_pln)} {order.currency}</strong></div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Frete</span><strong>Grátis</strong></div>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border)', paddingTop: '0.5rem', marginTop: '0.5rem' }}>
-              <span><strong>Total</strong></span><strong style={{ fontSize: '1.1rem' }}>{Number(order.total_amount_pln).toFixed(2)} {order.currency}</strong>
+              <span><strong>Total</strong></span><strong style={{ fontSize: '1.1rem' }}>{amount(order.total_amount_pln)} {order.currency}</strong>
             </div>
             <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'var(--surface-raised)', borderRadius: 'var(--radius)' }}>
               <div><strong>Status Pagamento:</strong> {order.payment_status}</div>
@@ -267,14 +270,14 @@ export default function OrderDetail() {
                     )}
                   </td>
                   <td>
-                    <strong>{locale === 'pl' ? item.product_name_pl : item.product_name_en}</strong> <code style={{ color: 'var(--accent)', fontSize: '0.75rem' }}>[{item.product_id}]</code>
+                    <strong>{locale !== 'en' ? item.product_name_pl : item.product_name_en}</strong> <code style={{ color: 'var(--accent)', fontSize: '0.75rem' }}>[{item.product_id}]</code>
                     <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{item.product_slug}</div>
                   </td>
                   <td>{item.variant_value} ({item.variant_option_type || 'size'})</td>
                   <td style={{ textAlign: 'center' }}>{item.quantity}</td>
-                  <td>{Number(item.unit_price_pln).toFixed(2)} {item.currency}</td>
-                  <td><strong>{(Number(item.unit_price_pln) * item.quantity).toFixed(2)} {item.currency}</strong></td>
-                  <td>{item.gift_name_pl && <span className="badge" style={{ background: 'rgba(255,1,65,0.1)', color: 'var(--accent)' }}>{locale === 'pl' ? item.gift_name_pl : item.gift_name_en}</span>}</td>
+                  <td>{amount(item.unit_price_pln)} {item.currency}</td>
+                  <td><strong>{amount(Number(item.unit_price_pln) * item.quantity)} {item.currency}</strong></td>
+                  <td>{item.gift_name_pl && <span className="badge" style={{ background: 'rgba(255,1,65,0.1)', color: 'var(--accent)' }}>{locale !== 'en' ? item.gift_name_pl : item.gift_name_en}</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -314,7 +317,7 @@ export default function OrderDetail() {
             <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '1rem' }}>
               <div style={{ minWidth: '180px' }}>
                 <label>Transportadora</label>
-                <input type="text" id="ship-carrier" placeholder="InPost, DPD, Poczta Polska..." defaultValue="Manual" />
+                <input type="text" id="ship-carrier" placeholder={carriersHint} defaultValue={isBR ? 'Correios' : 'Manual'} />
               </div>
               <div style={{ minWidth: '200px' }}>
                 <label>Número de Rastreio</label>
@@ -340,7 +343,7 @@ export default function OrderDetail() {
                   <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.5rem', background: 'var(--surface-raised)', borderRadius: 'var(--radius)' }}>
                     <input type="checkbox" id={`ship-item-${item.id}`} defaultChecked />
                     <label htmlFor={`ship-item-${item.id}`} style={{ flex: 1, margin: 0 }}>
-                      {locale === 'pl' ? item.product_name_pl : item.product_name_en} [{item.product_id}] — {item.variant_value} (Qtd: {item.quantity})
+                      {locale !== 'en' ? item.product_name_pl : item.product_name_en} [{item.product_id}] — {item.variant_value} (Qtd: {item.quantity})
                     </label>
                     <input type="number" id={`ship-qty-${item.id}`} min="1" max={item.quantity} defaultValue={item.quantity} style={{ width: '80px' }} />
                   </div>
@@ -501,7 +504,7 @@ export default function OrderDetail() {
                     <td><code>{payment.stripe_session_id?.slice(0, 20)}...</code></td>
                     <td><code>{payment.stripe_payment_intent_id?.slice(0, 20) || '—'}</code></td>
                     <td><span className={`badge badge-${payment.status === 'paid' ? 'paid' : payment.status === 'failed' ? 'failed' : 'pending'}`}>{payment.status}</span></td>
-                    <td>{Number(payment.amount_pln).toFixed(2)} {payment.currency}</td>
+                    <td>{amount(payment.amount_pln)} {payment.currency}</td>
                     <td>{payment.payment_method || '—'}</td>
                     <td>{formatDate(payment.created_at)}</td>
                   </tr>

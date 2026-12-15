@@ -1,3 +1,4 @@
+import { adminEmailHint } from '../store';
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { Navigate } from 'react-router-dom';
@@ -51,7 +52,7 @@ export default function Login() {
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                placeholder="admin@wolfstore.pl"
+                placeholder={adminEmailHint}
                 style={{ paddingLeft: '2.5rem' }}
                 required
                 autoComplete="email"
