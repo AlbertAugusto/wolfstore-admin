@@ -26,6 +26,8 @@ interface DashboardData {
   estimatedProfit?: number;
   stuckOrders?: { id: string; order_number: string; customer_name: string; total_amount_pln: string; reason: string; since: string }[];
   failedEmails7d?: number;
+  expensesTotal?: number;
+  adsTotal?: number;
   pendingAttention: any[];
   recentOrders: any[];
 }
@@ -55,6 +57,8 @@ export default function Dashboard() {
 
   const { stats, totalRevenue, pendingAttention, recentOrders } = data;
   const estimatedProfit = data.estimatedProfit ?? 0;
+  const expensesTotal = data.expensesTotal ?? 0;
+  const adsTotal = data.adsTotal ?? 0;
   const stuckOrders = data.stuckOrders ?? [];
   const failedEmails = data.failedEmails7d ?? 0;
   const unitsSold = data.unitsSold ?? 0;
@@ -105,7 +109,7 @@ export default function Dashboard() {
               <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Lucro Estimado</div>
               <div style={{ fontSize: '2rem', fontWeight: 700 }}>{estimatedProfit.toFixed(2)} PLN</div>
               <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>
-                {unitsSold} par(es) × {costPerUnit} PLN de custo médio (aprox. US$ 60). Valor aproximado.
+                Receita − {unitsSold} par(es) × {costPerUnit} PLN − gastos lançados ({expensesTotal.toFixed(2)} PLN, dos quais {adsTotal.toFixed(2)} em anúncios). Valor aproximado.
               </div>
             </div>
           </div>

@@ -1,12 +1,13 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { LayoutDashboard, Package, Truck, LogOut, User, BarChart3 } from 'lucide-react';
+import { LayoutDashboard, Package, Truck, LogOut, User, BarChart3, Wallet } from 'lucide-react';
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/orders', label: 'Pedidos', icon: Package },
   { path: '/shipments', label: 'Envios', icon: Truck },
   { path: '/analytics', label: 'Estatísticas', icon: BarChart3 },
+  { path: '/finance', label: 'Financeiro', icon: Wallet },
 ];
 
 export default function Layout() {
