@@ -1,0 +1,21 @@
+name: Verificar painel (temporario)
+on:
+  push:
+    branches: [verifica-build]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t painel .
+      - name: Testar o nginx nas duas lojas
+        run: |
+          docker run -d --name pl -p 8081:80 painel
+          docker run -d --name br -p 8082:80 -e STORE_COUNTRY=BR -e API_PROXY_TARGET=https://api.example.com painel
+          sleep 8
+          curl -fsS http://127.0.0.1:8081/store-env.js | grep '"PL"'
+          curl -fsS http://127.0.0.1:8082/store-env.js | grep '"BR"'
+          curl -fsS http://127.0.0.1:8082/ | grep store-env.js
+          if docker run --rm -e STORE_COUNTRY=BR painel; then echo "BR sem API deveria falhar"; exit 1; fi
