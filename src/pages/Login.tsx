@@ -1,4 +1,4 @@
-import { adminEmailHint } from '../store';
+import { adminEmailHint, panelName } from '../store';
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { Navigate } from 'react-router-dom';
@@ -33,6 +33,7 @@ export default function Login() {
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', padding: '2rem' }}>
       <div className="card" style={{ width: '100%', maxWidth: '400px' }}>
         <img src="/logo.png" alt="Wolf Store" style={{ width: 200, display: 'block', margin: '0 auto 0.75rem' }} />
+        <p style={{ textAlign: 'center', fontSize: '0.8rem', letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700, marginBottom: '0.5rem' }}>{panelName}</p>
         <p style={{ color: 'var(--muted)', textAlign: 'center', marginBottom: '2rem' }}>Entre para acessar o painel</p>
 
         <form onSubmit={handleSubmit}>

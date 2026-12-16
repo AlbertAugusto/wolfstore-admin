@@ -1,5 +1,6 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { panelName } from '../store';
 import { LayoutDashboard, Package, Truck, LogOut, User, BarChart3, Wallet } from 'lucide-react';
 
 const navItems = [
@@ -27,7 +28,7 @@ export default function Layout() {
       }}>
         <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)' }}>
           <img src="/logo.png" alt="Wolf Store" style={{ width: '100%', maxWidth: 170, display: 'block' }} />
-          <div style={{ fontSize: '0.7rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--muted)', marginTop: '0.5rem' }}>Painel Admin</div>
+          <div style={{ fontSize: '0.7rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--muted)', marginTop: '0.5rem' }}>{panelName}</div>
         </div>
         <nav style={{ flex: 1, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
           {navItems.map(item => (

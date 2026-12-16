@@ -3,6 +3,9 @@
 const env = (window as unknown as { WOLF_STORE_ENV?: { country?: string } }).WOLF_STORE_ENV;
 export const isBR = String(env?.country ?? '').trim().toUpperCase() === 'BR';
 
+// Nome mostrado abaixo da marca, para nao confundir os dois paineis.
+export const panelName = isBR ? 'Painel Brasil' : 'Painel Polônia';
+
 export const currency = isBR ? 'BRL' : 'PLN';
 export const defaultCostPerUnit = isBR ? 345 : 250;
 export const carriersHint = isBR ? 'Correios, Jadlog...' : 'InPost, DPD, Poczta Polska...';
