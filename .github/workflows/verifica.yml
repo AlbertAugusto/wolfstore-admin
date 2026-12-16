@@ -13,8 +13,9 @@ jobs:
       - name: Testar o nginx nas duas lojas
         run: |
           docker run -d --name pl -p 8081:80 painel
-          docker run -d --name br -p 8082:80 -e STORE_COUNTRY=BR -e API_PROXY_TARGET=https://api.example.com painel
+          docker run -d --name br -p 8082:80 -e STORE_COUNTRY=BR -e API_PROXY_TARGET=https://example.com painel
           sleep 8
+          docker logs br 2>&1 | tail -15
           curl -fsS http://127.0.0.1:8081/store-env.js | grep '"PL"'
           curl -fsS http://127.0.0.1:8082/store-env.js | grep '"BR"'
           curl -fsS http://127.0.0.1:8082/ | grep store-env.js
