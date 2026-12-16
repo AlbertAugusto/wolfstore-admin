@@ -8,6 +8,8 @@ import OrderDetail from './pages/OrderDetail';
 import Shipments from './pages/Shipments';
 import Analytics from './pages/Analytics';
 import Finance from './pages/Finance';
+import Partners from './pages/Partners';
+import { isBR } from './store';
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -28,6 +30,7 @@ export default function App() {
         <Route path="shipments" element={<Shipments />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="finance" element={<Finance />} />
+        {isBR && <Route path="split" element={<Partners />} />}
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>

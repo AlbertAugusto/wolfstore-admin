@@ -1,6 +1,7 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { LayoutDashboard, Package, Truck, LogOut, User, BarChart3, Wallet } from 'lucide-react';
+import { panelName, isBR } from '../store';
+import { LayoutDashboard, Package, Truck, LogOut, User, BarChart3, Wallet, Users } from 'lucide-react';
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -8,6 +9,7 @@ const navItems = [
   { path: '/shipments', label: 'Envios', icon: Truck },
   { path: '/analytics', label: 'Estatísticas', icon: BarChart3 },
   { path: '/finance', label: 'Financeiro', icon: Wallet },
+  ...(isBR ? [{ path: '/split', label: 'Divisão', icon: Users }] : []),
 ];
 
 export default function Layout() {
@@ -27,7 +29,7 @@ export default function Layout() {
       }}>
         <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)' }}>
           <img src="/logo.png" alt="Wolf Store" style={{ width: '100%', maxWidth: 170, display: 'block' }} />
-          <div style={{ fontSize: '0.7rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--muted)', marginTop: '0.5rem' }}>Painel Admin</div>
+          <div style={{ fontSize: '0.7rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--muted)', marginTop: '0.5rem' }}>{panelName}</div>
         </div>
         <nav style={{ flex: 1, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
           {navItems.map(item => (

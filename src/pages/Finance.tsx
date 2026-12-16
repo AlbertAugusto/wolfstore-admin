@@ -1,9 +1,9 @@
-import { money, amount, currency } from '../store';
+import { money, amount, currency, isBR, payerNames } from '../store';
 import { useEffect, useState } from 'react';
 import { api } from '../hooks/useAuth';
 import { Trash2, Plus, Landmark, Megaphone, Receipt } from 'lucide-react';
 
-interface Expense { id: string; spent_on: string; category: string; description: string | null; amount_pln: number; }
+interface Expense { id: string; spent_on: string; category: string; description: string | null; amount_pln: number; paid_by?: string; }
 interface Payout { id: string; amount: number; currency: string; status: string; created: string; arrivalDate: string; method: string; }
 
 const CATEGORIES: Record<string, string> = {
@@ -12,6 +12,8 @@ const CATEGORIES: Record<string, string> = {
   frete_devolucao: 'Frete / devoluções',
   impostos_taxas: 'Impostos / taxas',
   outros: 'Outros',
+  // So na loja BR (usados na divisao de lucros)
+  ...(isBR ? { fornecedor: 'Compra do fornecedor', reembolso: 'Reembolso parcial' } : {}),
 };
 const STATUS: Record<string, string> = {
   paid: 'Pago', pending: 'Pendente', in_transit: 'A caminho', canceled: 'Cancelado', failed: 'Falhou',
@@ -26,7 +28,7 @@ export default function Finance() {
   const [total, setTotal] = useState(0);
   const [payouts, setPayouts] = useState<Payout[] | null>(null);
   const [payoutError, setPayoutError] = useState(false);
-  const [form, setForm] = useState({ spentOn: today(), category: 'anuncios', description: '', amount: '' });
+  const [form, setForm] = useState({ spentOn: today(), category: 'anuncios', description: '', amount: '', paidBy: 'store' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -47,7 +49,7 @@ export default function Finance() {
     setSaving(true); setError('');
     try {
       await api.post('/admin/expenses', {
-        spentOn: form.spentOn, category: form.category, description: form.description || null, amountPln: amount,
+        spentOn: form.spentOn, category: form.category, description: form.description || null, amountPln: amount, ...(isBR ? { paidBy: form.paidBy } : {}),
       });
       setForm({ ...form, description: '', amount: '' });
       load();
@@ -92,11 +94,18 @@ export default function Finance() {
           </label>
           <label>Valor ({currency})<input inputMode="decimal" placeholder="0,00" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} required /></label>
           <label>Descrição (opcional)<input maxLength={200} placeholder="Ex.: Meta Ads, campanha de dezembro" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
+          {isBR && (
+            <label>Quem pagou
+              <select value={form.paidBy} onChange={(e) => setForm({ ...form, paidBy: e.target.value })}>
+                {Object.entries(payerNames).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </label>
+          )}
           <button className="btn btn-primary" disabled={saving} type="submit"><Plus size={16} /> {saving ? 'Salvando...' : 'Adicionar'}</button>
         </form>
         {error && <p style={{ color: 'var(--accent)', marginTop: '0.75rem', fontSize: '0.85rem' }}>{error}</p>}
         <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--muted)' }}>
-          Tudo o que você lança aqui é descontado do lucro estimado do Dashboard. Se o anúncio for pago em outra moeda, converta para {currency}.
+          {isBR ? 'Lance todos os gastos, inclusive cada compra do fornecedor, e marque quem pagou: a página Divisão usa estes valores. No Dashboard, a compra do fornecedor não é descontada de novo, porque ele já estima o custo dos pares.' : 'Tudo o que você lança aqui é descontado do lucro estimado do Dashboard.'} Se o anúncio for pago em outra moeda, converta para {currency}.
         </p>
       </div>
 
@@ -109,12 +118,13 @@ export default function Finance() {
         )}
         {expenses.length === 0 ? <div className="empty-state">Nenhum gasto lançado neste período.</div> : (
           <div className="table-wrap"><table>
-            <thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th><th /></tr></thead>
+            <thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th>{isBR && <th>Quem pagou</th>}<th>Valor</th><th /></tr></thead>
             <tbody>{expenses.map((x) => (
               <tr key={x.id}>
                 <td>{dateBr(x.spent_on + 'T12:00:00')}</td>
                 <td>{CATEGORIES[x.category] ?? x.category}</td>
                 <td>{x.description ?? '—'}</td>
+                {isBR && <td>{payerNames[x.paid_by ?? 'store']}</td>}
                 <td>{money(x.amount_pln)}</td>
                 <td><button className="btn btn-danger btn-sm" onClick={() => remove(x.id)} title="Apagar"><Trash2 size={14} /></button></td>
               </tr>
