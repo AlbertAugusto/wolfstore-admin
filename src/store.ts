@@ -28,3 +28,6 @@ export const sizeLabel = (size: string) => {
   const eu = String(size).replace(/^\d{2}(?!\d)/, n => String(Number(n) + 2));
   return eu === String(size) ? size : `BR ${size} (EU ${eu})`;
 };
+
+// Quem pode ter pago um gasto na loja BR (divisao de lucros)
+export const payerNames: Record<string, string> = { store: 'Caixa da loja', albert: 'Albert', victor: 'Victor', gustavo: 'Gustavo' };

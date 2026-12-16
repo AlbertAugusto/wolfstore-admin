@@ -1,7 +1,7 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { panelName } from '../store';
-import { LayoutDashboard, Package, Truck, LogOut, User, BarChart3, Wallet } from 'lucide-react';
+import { panelName, isBR } from '../store';
+import { LayoutDashboard, Package, Truck, LogOut, User, BarChart3, Wallet, Users } from 'lucide-react';
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -9,6 +9,7 @@ const navItems = [
   { path: '/shipments', label: 'Envios', icon: Truck },
   { path: '/analytics', label: 'Estatísticas', icon: BarChart3 },
   { path: '/finance', label: 'Financeiro', icon: Wallet },
+  ...(isBR ? [{ path: '/split', label: 'Divisão', icon: Users }] : []),
 ];
 
 export default function Layout() {
