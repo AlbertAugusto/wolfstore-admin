@@ -39,6 +39,8 @@ export default function Finance() {
   };
   useEffect(load, [days]);
   useEffect(() => {
+    // Brasil: os saques do Stripe sao da conta inteira (inclui a Polonia), entao nao buscamos nem mostramos.
+    if (isBR) return;
     api.get('/admin/payouts').then((r) => setPayouts(r.data.payouts)).catch(() => setPayoutError(true));
   }, []);
 
@@ -133,7 +135,7 @@ export default function Finance() {
         )}
       </div>
 
-      <div className="card">
+      {!isBR && <div className="card">
         <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Landmark size={20} /> Saques do Stripe para o banco</h2>
         {payoutError ? (
           <div className="empty-state">Não foi possível buscar os saques no Stripe agora. Verifique a chave do Stripe da API e tente de novo.</div>
@@ -153,7 +155,7 @@ export default function Finance() {
           </table></div>
         )}
         <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--muted)' }}>Buscado automaticamente do Stripe; não precisa lançar nada.</p>
-      </div>
+      </div>}
     </div>
   );
 }
